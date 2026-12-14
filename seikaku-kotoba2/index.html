@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>性格をあらわす言葉マスター（小学４年国語）</title>
+  <!-- Tailwind CSS の読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (丸ゴシック体で子どもに読みやすく) -->
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 全体のフォントとベーススタイル */
+    body {
+      font-family: 'Zen Maru Gothic', "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: #fffdf5;
+      color: #333333;
+      user-select: none;
+    }
+
+    textarea, input {
+      user-select: text;
+    }
+
+    /* 画面切り替えアニメーション */
+    .screen-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 不正解時のゆれアニメーション */
+    .shake-anim {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* 音声入力録音中のパルスアニメーション */
+    .recording-pulse {
+      animation: pulseRed 1.2s infinite;
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+
+    /* カスタムスクロールバー（ことば図鑑用） */
+    .custom-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #fff3e0;
+      border-radius: 10px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #ffb74d;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- 花吹雪アニメーション用キャンバス -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- ヘッダー（タイトルと全画面表示ボタン） -->
+  <header class="bg-orange-500 text-white px-4 py-3 shadow-md flex items-center justify-between sticky top-0 z-40">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">📚</span>
+      <h1 class="text-lg sm:text-xl font-black tracking-wide">小学４年 国語「性格をあらわす言葉」</h1>
+    </div>
+    <button id="fullscreen-btn" onclick="toggleFullScreen()" class="bg-white text-orange-600 hover:bg-orange-50 active:scale-95 transition font-bold text-sm sm:text-base px-4 py-2 rounded-full shadow cursor-pointer flex items-center gap-1">
+      <span>🖥️</span>
+      <span id="fullscreen-text">全画面表示</span>
+    </button>
+  </header>
+
+  <!-- メインコンテンツエリア -->
+  <main class="flex-1 w-full max-w-4xl mx-auto p-4 sm:p-6 flex flex-col justify-center">
+
+    <!-- ① トップ画面 -->
+    <section id="screen-top" class="screen-fade bg-white rounded-3xl p-6 sm:p-10 shadow-lg border-4 border-orange-200 text-center">
+      <div class="mb-6">
+        <span class="inline-block bg-orange-100 text-orange-700 font-bold px-4 py-1 rounded-full text-sm mb-2">４年生の国語</span>
+        <h2 class="text-2xl sm:text-4xl font-black text-orange-600 mb-3">性格をあらわす言葉マスター</h2>
+        <p class="text-base sm:text-lg text-gray-700 font-medium leading-relaxed">
+          人の性格やようすをあらわす４６この言葉を学ぼう！<br>
+          すきなコースをえらんでスタートしてね。
+        </p>
+      </div>
+
+      <!-- コース選択ボタン群 -->
+      <div class="max-w-md mx-auto flex flex-col gap-4">
+        <!-- かんたんコース -->
+        <button onclick="startQuiz('easy')" class="w-full bg-green-500 hover:bg-green-600 active:translate-y-1 text-white rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_#2e7d32] transition flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-xl sm:text-2xl font-black flex items-center gap-2">
+              <span>🌱</span> かんたんコース
+            </div>
+            <div class="text-sm sm:text-base font-medium text-green-50 mt-1">
+              言葉のいみを４つからえらぼう（５もん）
+            </div>
+          </div>
+          <span class="text-2xl font-black">▶</span>
+        </button>
+
+        <!-- ふつうコース -->
+        <button onclick="startQuiz('normal')" class="w-full bg-blue-500 hover:bg-blue-600 active:translate-y-1 text-white rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_#1565c0] transition flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-xl sm:text-2xl font-black flex items-center gap-2">
+              <span>🚀</span> ふつうコース
+            </div>
+            <div class="text-sm sm:text-base font-medium text-blue-50 mt-1">
+              文にあう言葉を４つからえらぼう（５もん）
+            </div>
+          </div>
+          <span class="text-2xl font-black">▶</span>
+        </button>
+
+        <!-- むずかしいコース -->
+        <button onclick="startHard()" class="w-full bg-pink-500 hover:bg-pink-600 active:translate-y-1 text-white rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_#ad1457] transition flex items-center justify-between text-left cursor-pointer">
+          <div>
+            <div class="text-xl sm:text-2xl font-black flex items-center gap-2">
+              <span>🔥</span> むずかしいコース
+            </div>
+            <div class="text-sm sm:text-base font-medium text-pink-50 mt-1">
+              出た言葉を使って文を作ろう（１もん）
+            </div>
+          </div>
+          <span class="text-2xl font-black">▶</span>
+        </button>
+
+        <!-- ことば図鑑ボタン -->
+        <button onclick="openDictionary()" class="w-full bg-amber-500 hover:bg-amber-600 active:translate-y-1 text-white rounded-2xl p-4 sm:p-5 shadow-[0_5px_0_#ef6c00] transition flex items-center justify-between text-left mt-2 cursor-pointer">
+          <div>
+            <div class="text-xl sm:text-2xl font-black flex items-center gap-2">
+              <span>📖</span> ことば図鑑
+            </div>
+            <div class="text-sm sm:text-base font-medium text-amber-50 mt-1">
+              ４６この言葉のいみと文のれいを見てみよう
+            </div>
+          </div>
+          <span class="text-2xl font-black">▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ② かんたん・ふつう クイズ画面 -->
+    <section id="screen-quiz" class="hidden screen-fade bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-orange-200 text-center">
+      <!-- ステータスバー -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-orange-50 px-4 py-3 rounded-2xl mb-6 font-bold text-base sm:text-lg border border-orange-200">
+        <span id="quiz-course-label" class="text-orange-700">かんたんコース</span>
+        <span id="quiz-progress" class="text-gray-700">第 1 もん / 5 もん</span>
+        <span id="streak-display" class="bg-orange-500 text-white px-3 py-1 rounded-full text-sm sm:text-base shadow-sm">
+          つづけてせいかい：0 / 5
+        </span>
+      </div>
+
+      <!-- 問題文ボックス -->
+      <div id="question-text" class="bg-amber-50/70 border-2 border-dashed border-orange-300 rounded-2xl p-5 sm:p-7 mb-6 text-xl sm:text-2xl font-bold leading-relaxed text-gray-800">
+      </div>
+
+      <!-- 4択ボタンエリア -->
+      <div id="choices-container" class="grid grid-cols-1 gap-3 sm:gap-4 mb-4">
+      </div>
+
+      <!-- 正誤メッセージ表示エリア -->
+      <div id="feedback-area" class="min-h-[56px] flex items-center justify-center text-xl sm:text-2xl font-black my-2">
+      </div>
+
+      <button onclick="goTop()" class="mt-4 bg-gray-400 hover:bg-gray-500 text-white font-bold px-6 py-3 rounded-full shadow transition cursor-pointer">
+        トップへもどる
+      </button>
+    </section>
+
+    <!-- ③ むずかしいコース（例文作成）画面 -->
+    <section id="screen-hard" class="hidden screen-fade bg-white rounded-3xl p-6 sm:p-8 shadow-lg border-4 border-pink-200 text-center">
+      <div class="flex items-center justify-between bg-pink-50 px-4 py-3 rounded-2xl mb-6 font-bold text-base sm:text-lg border border-pink-200">
+        <span class="text-pink-700">🔥 むずかしいコース</span>
+        <span class="text-gray-700">文づくりチャレンジ（１もん）</span>
+      </div>
+
+      <div class="bg-pink-50/60 border-2 border-dashed border-pink-300 rounded-2xl p-5 mb-6">
+        <p class="text-lg sm:text-xl font-bold text-gray-700 mb-2">つぎの言葉を使って、短い文を作りましょう！</p>
+        <div id="hard-target-word" class="text-3xl sm:text-4xl font-black text-pink-600 tracking-wider py-2"></div>
+      </div>
+
+      <!-- 入力エリア -->
+      <div class="mb-4 text-left">
+        <textarea id="sentence-input" rows="3" placeholder="ここに文を入れるか、おんせい入力ボタンをおして話してね。" class="w-full p-4 text-lg sm:text-xl border-3 border-pink-300 focus:border-pink-500 focus:outline-none rounded-2xl bg-white shadow-inner font-medium"></textarea>
+        
+        <!-- 音声案内メッセージ（エラー時などのインライン通知） -->
+        <p id="voice-status-msg" class="text-sm font-bold text-purple-700 mt-2 min-h-[20px]"></p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+          <button id="voice-btn" onclick="startVoiceInput()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-base sm:text-lg px-5 py-3 rounded-full shadow transition flex items-center gap-2 cursor-pointer">
+            <span>🎤</span>
+            <span id="voice-btn-text">おんせい入力</span>
+          </button>
+
+          <button onclick="judgeSentence()" class="bg-pink-500 hover:bg-pink-600 text-white font-black text-base sm:text-lg px-7 py-3 rounded-full shadow-md transition cursor-pointer">
+            回答する
+          </button>
+
+          <button onclick="startHard()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold text-base sm:text-lg px-5 py-3 rounded-full shadow transition cursor-pointer">
+            別の言葉にする
+          </button>
+        </div>
+      </div>
+
+      <!-- AI先生からのコメント表示ボックス -->
+      <div id="ai-comment-box" class="hidden mt-6 bg-pink-50 border-2 border-pink-400 rounded-2xl p-5 text-left shadow-sm screen-fade">
+        <div id="ai-comment-title" class="text-lg sm:text-xl font-black text-pink-700 mb-2 flex items-center gap-2">
+        </div>
+        <div id="ai-comment-text" class="text-base sm:text-lg text-gray-800 font-medium leading-relaxed">
+        </div>
+      </div>
+
+      <button onclick="goTop()" class="mt-6 bg-gray-400 hover:bg-gray-500 text-white font-bold px-6 py-3 rounded-full shadow transition cursor-pointer">
+        トップへもどる
+      </button>
+    </section>
+
+    <!-- ④ ことば図鑑画面 -->
+    <section id="screen-dict" class="hidden screen-fade bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-4 border-amber-200 text-center">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="text-2xl sm:text-3xl font-black text-amber-600 flex items-center gap-2">
+          <span>📖</span> 性格をあらわすことば図鑑
+        </h2>
+        <span id="dict-count" class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded-full text-sm sm:text-base">
+          全 46 語
+        </span>
+      </div>
+
+      <!-- キーワード検索ボックス -->
+      <div class="mb-3">
+        <input type="text" id="dict-search" oninput="renderDictionary()" placeholder="🔍 言葉やいみをさがす（れい：明るい、元気）" class="w-full px-4 py-3 text-base sm:text-lg border-2 border-amber-300 focus:border-amber-500 focus:outline-none rounded-2xl bg-amber-50/40 font-medium">
+      </div>
+
+      <!-- グループ分けボタン -->
+      <div id="filter-tags" class="flex flex-wrap justify-center gap-2 mb-4">
+        <button onclick="setDictFilter('all', this)" class="filter-btn bg-orange-500 text-white border-2 border-orange-500 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">すべて</button>
+        <button onclick="setDictFilter('bright', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">明るい・元気</button>
+        <button onclick="setDictFilter('kind', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">やさしい</button>
+        <button onclick="setDictFilter('careful', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">しっかり者</button>
+        <button onclick="setDictFilter('strong', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">気が強い</button>
+        <button onclick="setDictFilter('timid', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">ひかえめ・弱気</button>
+        <button onclick="setDictFilter('calm', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">おちついている</button>
+        <button onclick="setDictFilter('smart', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">頭がいい</button>
+        <button onclick="setDictFilter('loose', this)" class="filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition">気まま・大ざっぱ</button>
+      </div>
+
+      <!-- 図鑑カード一覧 -->
+      <div id="dict-list" class="custom-scroll max-h-[420px] overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pr-1">
+      </div>
+
+      <button onclick="goTop()" class="mt-5 bg-gray-400 hover:bg-gray-500 text-white font-bold px-6 py-3 rounded-full shadow transition cursor-pointer">
+        トップへもどる
+      </button>
+    </section>
+
+    <!-- ⑤ 5問連続正解クリア画面 -->
+    <section id="screen-clear" class="hidden screen-fade bg-white rounded-3xl p-8 sm:p-12 shadow-xl border-4 border-yellow-300 text-center">
+      <div class="text-5xl sm:text-6xl mb-4">🎉🌸🎊</div>
+      <h2 class="text-3xl sm:text-5xl font-black text-orange-500 mb-4 drop-shadow-sm">
+        よくできました
+      </h2>
+      <p class="text-lg sm:text-2xl font-bold text-gray-700 leading-relaxed mb-8">
+        すごい！５もんつづけてせいかいしました！<br>
+        性格をあらわす言葉をよくおぼえていますね。
+      </p>
+      <button onclick="goTop()" class="bg-orange-500 hover:bg-orange-600 text-white font-black text-xl px-8 py-4 rounded-full shadow-lg transition cursor-pointer">
+        トップへもどる
+      </button>
+    </section>
+
+  </main>
+
+  <!-- フッター -->
+  <footer class="bg-orange-100 text-gray-700 text-center py-3 font-bold text-base border-t border-orange-200">
+    きだっち＠明倫小
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. データ定義
+    // すべての説明文・例文・コメント・ラベルは小学3年生以下で習う漢字（またはひらがな）のみを使用
+    // ※出題対象の語句のみご指定の表記を使用しています
+    // =========================================================================
+
+    const CATEGORY_LABELS = {
+      bright: "明るい・元気",
+      dark: "暗め・つっけんどん",
+      kind: "やさしい",
+      calm: "おちついている",
+      strong: "気が強い",
+      timid: "ひかえめ・弱気",
+      careful: "しっかり者",
+      loose: "気まま・大ざっぱ",
+      smart: "頭がいい"
+    };
+
+    const WORD_LIST = [
+      { word: "陽気", meaning: "明るく元気で楽しそうなようす", example: "いつも（　）に笑っていて、クラスのムードメーカーだ。", hint: "明るく元気なようす", category: "bright" },
+      { word: "いん気", meaning: "暗くて元気がないようす", example: "雨の日がつづくと、なんだか（　）な気持ちになる。", hint: "暗くて元気がないようす", category: "dark" },
+      { word: "ほがらか", meaning: "心が広くて明るく、こだわりがないようす", example: "（　）なえがおであいさつをすると、みんながうれしい。", hint: "心が広く明るいようす", category: "bright" },
+      { word: "思いやりがある", meaning: "ほかの人の気持ちを考えてやさしくできる", example: "こまっている友だちに声をかける、（　）人だ。", hint: "人の気持ちを考えるようす", category: "kind" },
+      { word: "なさけ深い", meaning: "人に対して同情する心やあわれむ心が強い", example: "まよ子の子犬を放っておけない、（　）性格だ。", hint: "やさしく同情する心が強いこと", category: "kind" },
+      { word: "活発", meaning: "元気よく動きまわるようす", example: "休み時間はいつも外で遊ぶ、（　）な子どもだ。", hint: "元気よく動くようす", category: "bright" },
+      { word: "あいきょうがある", meaning: "にこにこしていて、みんなから好かれるようす", example: "えがおがかわいくて、（　）とよく言われる。", hint: "にこやかで好かれるようす", category: "bright" },
+      { word: "あいそがいい", meaning: "人あたりがよく、にこやかに接するようす", example: "お店の人がとても（　）ので、また行きたくなる。", hint: "人あたりがよくにこやかなこと", category: "bright" },
+      { word: "ぶあいそう", meaning: "人あたりが悪く、つっけんどんなようす", example: "へんじもせず、ちょっと（　）なたいどをとってしまった。", hint: "人あたりが冷たいようす", category: "dark" },
+      { word: "もの静か", meaning: "おちついていて、あまりしゃべらないようす", example: "いつも本を読んでいる、（　）な性格の友だちだ。", hint: "おちついて静かなようす", category: "calm" },
+      { word: "どきょうがある", meaning: "こわがらずに思い切って行動できる", example: "大ぜいの前でもきんちょうしない、（　）人だ。", hint: "こわがらずに立ち向かうこと", category: "strong" },
+      { word: "ふてぶてしい", meaning: "悪いことをしても平気で、ずうずうしいようす", example: "注意されても知らん顔をする、（　）たいどだ。", hint: "ずうずうしくて平気なようす", category: "strong" },
+      { word: "小心", meaning: "気が小さくて、すぐにおどおどするようす", example: "ちょっとした音にもおどろく、（　）なところがある。", hint: "気が小さくおくびょうなこと", category: "timid" },
+      { word: "いくじがない", meaning: "勇気がなく、よわよわしいようす", example: "高いところがこわくて足がふるえるなんて、（　）なあ。", hint: "勇気がないようす", category: "timid" },
+      { word: "ごうじょう", meaning: "自分の考えをまげず、人の言うことを聞かない", example: "まちがいをみとめようとしない、（　）な性格だ。", hint: "自分の考えをまげないこと", category: "strong" },
+      { word: "生意気", meaning: "年や実力に合わないえらそうなようす", example: "年上の人に対して、（　）な口のきき方をしてはいけない。", hint: "えらそうなようす", category: "strong" },
+      { word: "自由気まま", meaning: "人のことを気にせず、自分の思うとおりにする", example: "ねこのように（　）にすごすのが好きだ。", hint: "自分の思うとおりにするようす", category: "loose" },
+      { word: "せん細", meaning: "小さなことにもよく気がつき、心が傷つきやすい", example: "人の気持ちの変化にすぐ気づく、（　）な心をもっている。", hint: "細かく気がつくようす", category: "careful" },
+      { word: "冷静", meaning: "あわてずに、おちついて判断できる", example: "ピンチのときでも、（　）に行動できてすごい。", hint: "あわてずおちついていること", category: "calm" },
+      { word: "用心深い", meaning: "危険がないか、よく気をつけるようす", example: "知らない道は通らないようにする、（　）性格だ。", hint: "よく気をつけるようす", category: "careful" },
+      { word: "引っこみ思案", meaning: "恥ずかしがって、自分から前に出たがらない", example: "新しいクラスでは（　）になって、なかなか話せない。", hint: "前に出たがらないようす", category: "timid" },
+      { word: "うたぐり深い", meaning: "人やものをなかなか信じようとしない", example: "「本当かな」と何でも（　）見方をしてしまう。", hint: "なかなか信じないようす", category: "careful" },
+      { word: "えんりょ深い", meaning: "相手に対してひかえめで、気をつかいすぎる", example: "（　）人なので、おかしをすすめてもなかなか食べない。", hint: "気をつかいすぎるようす", category: "timid" },
+      { word: "真面目", meaning: "うそやいいかげんなことがなく、一生けんめい", example: "毎日コツコツと宿題に取り組む、（　）な生徒だ。", hint: "一生けんめいで誠実なようす", category: "careful" },
+      { word: "えんりょがち", meaning: "いつもひかえめにしているようす", example: "自分の意見があるのに、（　）にだまっている。", hint: "ひかえめなようす", category: "timid" },
+      { word: "不真面目", meaning: "やる気がなく、いいかげんなようす", example: "そうじをさぼって遊んでばかりいるのは、（　）だ。", hint: "いいかげんなようす", category: "loose" },
+      { word: "勝ち気", meaning: "人に負けたくないという気持ちが強い", example: "どんなゲームでも１番になりたい、（　）な性格だ。", hint: "負けたくない気持ちが強いこと", category: "strong" },
+      { word: "ずぼら", meaning: "だらしなく、やるべきことをなまけるようす", example: "へやの片づけをまったくしない、（　）な性格だ。", hint: "だらしないようす", category: "loose" },
+      { word: "負けん気が強い", meaning: "人に負けるのがくやしくて、がんばろうとする", example: "かけっこで負けて練習を始めた、（　）子だ。", hint: "負けるのがくやしい気持ちが強いこと", category: "strong" },
+      { word: "きちょうめん", meaning: "すみずみまでキチンとしていて、ていねいなようす", example: "ノートの字がとてもきれいで、（　）な性格がよくわかる。", hint: "キチンとしてていねいなこと", category: "careful" },
+      { word: "負けずぎらい", meaning: "どんなことでも人に負けるのをいやがる", example: "けん玉の勝負で（　）なところを見せた。", hint: "負けるのをいやがること", category: "strong" },
+      { word: "神経質", meaning: "小さなことが気になりすぎて、イライラしやすい", example: "少しのよごれも気にしてしまう、（　）なところがある。", hint: "小さなことが気になりすぎるようす", category: "careful" },
+      { word: "根気強い", meaning: "あきずに、最後までねばり強くつづける", example: "むずかしいパズルを何時間もかけて解く、（　）人だ。", hint: "ねばり強くつづけること", category: "careful" },
+      { word: "まめ", meaning: "めんどうがらずに、よく働くようす", example: "毎日欠かさず日記を書くなんて、とても（　）だね。", hint: "よく動き、よく働くようす", category: "careful" },
+      { word: "しんぼう強い", meaning: "つらいことや苦しいことをよくがまんする", example: "寒い日も文句を言わずに走る、（　）選手だ。", hint: "つらいことをよくがまんすること", category: "careful" },
+      { word: "要領がいい", meaning: "手ぎわよく、うまく物事を進めることができる", example: "短い時間で宿題を終わらせる、（　）やり方だ。", hint: "手ぎわよく進めること", category: "smart" },
+      { word: "強気", meaning: "自信があって、相手におされないようす", example: "強いチームが相手でも、（　）な試合をする。", hint: "自信がありおされないようす", category: "strong" },
+      { word: "弱気", meaning: "自信がなく、すぐにまけてしまいそうなようす", example: "「どうせできない」とすぐに（　）になってはいけない。", hint: "自信がないようす", category: "timid" },
+      { word: "利口", meaning: "頭がよくて、物事の判断がはやい", example: "人の話を聞いてすぐ理解する、（　）な子どもだ。", hint: "頭がよく判断がはやいこと", category: "smart" },
+      { word: "せきにん感が強い", meaning: "自分の役目を最後までしっかり果たそうとする", example: "かかりの仕事を最後までやりとげる、（　）リーダーだ。", hint: "自分の役目を果たそうとすること", category: "careful" },
+      { word: "かしこい", meaning: "知恵があり、物事をよく知っている", example: "むずかしいもんもすぐに解ける、（　）頭をもっている。", hint: "知恵があるようす", category: "smart" },
+      { word: "無せきにん", meaning: "自分のやるべきことを果たさず、人まかせにする", example: "約束を破って知らん顔をするのは、（　）だ。", hint: "役目を果たさないようす", category: "loose" },
+      { word: "無じゃ気", meaning: "悪気がなく、子どものようにすなおで明るい", example: "公園を元気に走りまわる、（　）なえがおだ。", hint: "悪気がなくすなおなようす", category: "bright" },
+      { word: "ゆうじゅう", meaning: "気持ちがやさしく、おだやかなようす（または迷いやすいこと）", example: "小さなことにおこらない、（　）な心をもっている。", hint: "やさしくおだやかなようす", category: "calm" },
+      { word: "せっかち", meaning: "おちつきがなく、何でも急ぎたがるようす", example: "まだ時間があるのに早く行こうとする、（　）な性格だ。", hint: "何でも急ぎたがるようす", category: "loose" },
+      { word: "大ざっぱ", meaning: "細かいことを気にせず、だいたいで済ませるようす", example: "計算のたしかめをしない、（　）なところを直したい。", hint: "細かいことを気にしないようす", category: "loose" }
+    ];
+
+    // =========================================================================
+    // 2. アプリの状態管理変数
+    // =========================================================================
+    let currentMode = "";
+    let questionCount = 0;
+    let streakCount = 0;
+    let currentAnswer = null;
+    let usedIndices = [];
+    let currentHardWord = null;
+    let currentDictFilter = "all";
+
+    // =========================================================================
+    // 3. Web Audio API による効果音・ファンファーレ生成（外部音源不要）
+    // =========================================================================
+    let audioCtx = null;
+
+    function initAudio() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      } catch (e) {
+        console.warn("AudioContext初期化エラー:", e);
+      }
+    }
+
+    // 正解音（ピンポーン♪）
+    function playCorrectSound() {
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const notes = [659.25, 523.25]; // ミ・ド
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.18);
+        gain.gain.setValueAtTime(0.3, now + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + i * 0.18);
+        osc.stop(now + i * 0.18 + 0.45);
+      });
+    }
+
+    // 不正解音（ブッブー）
+    function playWrongSound() {
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(140, now);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.35);
+    }
+
+    // 5問連続正解時の特別な音楽（ファンファーレ）
+    function playSpecialFanfare() {
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const melody = [
+        { f: 523.25, t: 0.00, d: 0.15 }, // ド
+        { f: 659.25, t: 0.15, d: 0.15 }, // ミ
+        { f: 783.99, t: 0.30, d: 0.15 }, // ソ
+        { f: 1046.50, t: 0.45, d: 0.40 }, // 高いド
+        { f: 783.99, t: 0.90, d: 0.15 }, // ソ
+        { f: 1046.50, t: 1.08, d: 0.70 }  // 高いド〜
+      ];
+      melody.forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(n.f, now + n.t);
+        gain.gain.setValueAtTime(0.35, now + n.t);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + n.t);
+        osc.stop(now + n.t + n.d);
+      });
+    }
+
+    // =========================================================================
+    // 4. 画面遷移・全画面切り替え
+    // =========================================================================
+    function toggleFullScreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      } catch (e) {
+        console.warn("全画面切り替え制限:", e);
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      const textEl = document.getElementById("fullscreen-text");
+      if (textEl) {
+        textEl.textContent = document.fullscreenElement ? "もとの大きさ" : "全画面表示";
+      }
+    });
+
+    function showScreen(screenId) {
+      const screens = ["screen-top", "screen-quiz", "screen-hard", "screen-dict", "screen-clear"];
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === screenId) {
+            el.classList.remove("hidden");
+          } else {
+            el.classList.add("hidden");
+          }
+        }
+      });
+    }
+
+    function goTop() {
+      stopConfetti();
+      showScreen("screen-top");
+    }
+
+    // =========================================================================
+    // 5. 「かんたん」「ふつう」コースのクイズ処理
+    // =========================================================================
+    function startQuiz(mode) {
+      initAudio();
+      currentMode = mode;
+      questionCount = 0;
+      streakCount = 0;
+      usedIndices = [];
+      document.getElementById("quiz-course-label").textContent =
+        mode === "easy" ? "🌱 かんたんコース" : "🚀 ふつうコース";
+      showScreen("screen-quiz");
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      questionCount++;
+      document.getElementById("quiz-progress").textContent = `第 ${questionCount} もん / 5 もん`;
+      document.getElementById("streak-display").textContent = `つづけてせいかい：${streakCount} / 5`;
+      document.getElementById("feedback-area").innerHTML = "";
+
+      // 未使用の単語からランダムに出題
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * WORD_LIST.length);
+      } while (usedIndices.includes(idx) && usedIndices.length < WORD_LIST.length);
+      usedIndices.push(idx);
+
+      const target = WORD_LIST[idx];
+      currentAnswer = target;
+
+      // ダミーの選択肢を3つ選ぶ
+      let distractors = [];
+      while (distractors.length < 3) {
+        let r = Math.floor(Math.random() * WORD_LIST.length);
+        if (r !== idx && !distractors.includes(WORD_LIST[r])) {
+          distractors.push(WORD_LIST[r]);
+        }
+      }
+      let options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      const qBox = document.getElementById("question-text");
+      const cContainer = document.getElementById("choices-container");
+      cContainer.innerHTML = "";
+
+      if (currentMode === "easy") {
+        // かんたん：言葉の意味を4択で答える
+        cContainer.className = "grid grid-cols-1 gap-3 sm:gap-4 mb-4";
+        qBox.innerHTML = `「<span class="text-orange-600 text-2xl sm:text-3xl font-black mx-1">${target.word}</span>」のいみはどれでしょう？`;
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "choice-btn bg-white hover:bg-blue-50 border-3 border-blue-300 rounded-2xl p-4 text-lg sm:text-xl font-bold text-gray-800 transition shadow-sm cursor-pointer";
+          btn.textContent = opt.meaning;
+          btn.onclick = () => checkAnswer(opt === target, btn);
+          cContainer.appendChild(btn);
+        });
+      } else {
+        // ふつう：例文の（　）に入る言葉を4択で答える
+        cContainer.className = "grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4";
+        qBox.innerHTML = `（　）に入る言葉はどれでしょう？<br><span class="block mt-3 text-xl sm:text-2xl text-blue-700">${target.example}</span>`;
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.className = "choice-btn bg-white hover:bg-blue-50 border-3 border-blue-300 rounded-2xl p-4 text-xl sm:text-2xl font-black text-gray-800 transition shadow-sm cursor-pointer";
+          btn.textContent = opt.word;
+          btn.onclick = () => checkAnswer(opt === target, btn);
+          cContainer.appendChild(btn);
+        });
+      }
+    }
+
+    function checkAnswer(isCorrect, btnElement) {
+      const feedback = document.getElementById("feedback-area");
+      if (isCorrect) {
+        playCorrectSound();
+        streakCount++;
+        document.getElementById("streak-display").textContent = `つづけてせいかい：${streakCount} / 5`;
+        feedback.innerHTML = `<span class="text-green-600">⭕ せいかい！すごいね！</span>`;
+        btnElement.classList.remove("bg-white", "hover:bg-blue-50", "border-blue-300");
+        btnElement.classList.add("bg-green-100", "border-green-500", "text-green-800");
+
+        // すべての選択肢を一時無効化
+        document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+
+        setTimeout(() => {
+          if (streakCount >= 5) {
+            // 5問連続正解時の特別演出
+            triggerClearCelebration();
+          } else if (questionCount >= 5) {
+            // 5問終了したが途中で間違えた場合
+            feedback.innerHTML = `<span class="text-orange-600">５もんおわり！つぎは５もんつづけてせいかいをめざそう！</span>`;
+            setTimeout(() => {
+              questionCount = 0;
+              streakCount = 0;
+              usedIndices = [];
+              nextQuestion();
+            }, 1800);
+          } else {
+            nextQuestion();
+          }
+        }, 1100);
+      } else {
+        playWrongSound();
+        streakCount = 0;
+        document.getElementById("streak-display").textContent = `つづけてせいかい：0 / 5`;
+        btnElement.classList.remove("bg-white", "hover:bg-blue-50", "border-blue-300");
+        btnElement.classList.add("bg-red-100", "border-red-400", "text-red-700", "opacity-75");
+        btnElement.disabled = true;
+
+        feedback.innerHTML = `<span class="text-red-600 shake-anim inline-block">もうちょっと！もう一度考えてみよう。</span>`;
+      }
+    }
+
+    function triggerClearCelebration() {
+      showScreen("screen-clear");
+      playSpecialFanfare();
+      startConfetti();
+    }
+
+    // =========================================================================
+    // 6. 「むずかしい」コース（例文づくり＆音声入力＆AI風判定）
+    // =========================================================================
+    function startHard() {
+      initAudio();
+      const idx = Math.floor(Math.random() * WORD_LIST.length);
+      currentHardWord = WORD_LIST[idx];
+      document.getElementById("hard-target-word").textContent = currentHardWord.word;
+      document.getElementById("sentence-input").value = "";
+      document.getElementById("voice-status-msg").textContent = "";
+      document.getElementById("ai-comment-box").classList.add("hidden");
+      showScreen("screen-hard");
+    }
+
+    // Web Speech API による音声入力
+    function startVoiceInput() {
+      const statusMsg = document.getElementById("voice-status-msg");
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        statusMsg.textContent = "※このブラウザはおんせい入力に対応していません。キーボードで入れてね。";
+        return;
+      }
+
+      try {
+        const recognition = new SpeechRecognition();
+        recognition.lang = "ja-JP";
+        const voiceBtn = document.getElementById("voice-btn");
+        const voiceBtnText = document.getElementById("voice-btn-text");
+
+        recognition.onstart = () => {
+          voiceBtn.classList.add("recording-pulse", "bg-red-600");
+          voiceBtn.classList.remove("bg-purple-600");
+          voiceBtnText.textContent = "お話し中...";
+          statusMsg.textContent = "マイクに向かって文を話してね！";
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          const input = document.getElementById("sentence-input");
+          input.value = input.value ? input.value + " " + transcript : transcript;
+          statusMsg.textContent = "聞き取りました！";
+        };
+
+        recognition.onerror = () => {
+          statusMsg.textContent = "うまく聞き取れませんでした。もう一度ためしてね。";
+        };
+
+        recognition.onend = () => {
+          voiceBtn.classList.remove("recording-pulse", "bg-red-600");
+          voiceBtn.classList.add("bg-purple-600");
+          voiceBtnText.textContent = "おんせい入力";
+        };
+
+        recognition.start();
+      } catch (e) {
+        statusMsg.textContent = "おんせい入力を開始できませんでした。キーボードで入れてね。";
+      }
+    }
+
+    // 例文判定ロジック（コメントはすべて3年生以下の漢字のみ使用）
+    function judgeSentence() {
+      initAudio();
+      const text = document.getElementById("sentence-input").value.trim();
+      const box = document.getElementById("ai-comment-box");
+      const title = document.getElementById("ai-comment-title");
+      const comment = document.getElementById("ai-comment-text");
+
+      box.classList.remove("hidden");
+
+      if (!text) {
+        playWrongSound();
+        title.innerHTML = "<span>💡</span> もうちょっと！";
+        comment.textContent = `まだ文が書かれていないよ。「${currentHardWord.word}」を使って、短い文を作ってみよう！`;
+        return;
+      }
+
+      const target = currentHardWord.word;
+      const containsWord = text.includes(target);
+
+      if (!containsWord) {
+        playWrongSound();
+        title.innerHTML = "<span>💡</span> おしい！あと少し！";
+        comment.innerHTML = `文の中に「<b class="text-pink-700">${target}</b>」という言葉を入れてみよう！<br>ヒント：「${target}」は「${currentHardWord.hint}」といういみだよ。`;
+        return;
+      }
+
+      if (text.length <= target.length + 2) {
+        playWrongSound();
+        title.innerHTML = "<span>✨</span> もうひと工夫してみよう！";
+        comment.innerHTML = `「${target}」を使えたね！どんな人やどんなようすなのかを書き足すと、もっとすてきな文になるよ！`;
+        return;
+      }
+
+      // やる気が出るほめコメント（すべて3年生以下の漢字＋ひらがな）
+      playCorrectSound();
+      const praises = [
+        `すばらしい！「${target}」のいみ（「${currentHardWord.hint}」）をバッチリわかって使えていますね。ようすがよくうかぶ上手な文です！`,
+        `大せいかい！とても分かりやすくて、いきいきとした文が書けましたね。「${target}」の使い方がかんぺきです！つぎの言葉にもチャレンジしてみよう！`,
+        `よくできました！自分の言葉でしっかり文を作れていてすごいです。「${target}」というひょうげんがぴったり合っていますよ！`
+      ];
+      const randomPraise = praises[Math.floor(Math.random() * praises.length)];
+
+      title.innerHTML = "<span>🌸</span> はなまる！よくできました！ <span>🌸</span>";
+      comment.innerHTML = `${randomPraise}<div class="mt-3 p-3 bg-white rounded-xl border border-pink-200 text-gray-900"><b>あなたの作った文：</b>「${escapeHtml(text)}」</div>`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, function(m) {
+        return ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[m];
+      });
+    }
+
+    // =========================================================================
+    // 7. 「📖 ことば図鑑」機能
+    // =========================================================================
+    function openDictionary() {
+      document.getElementById("dict-search").value = "";
+      currentDictFilter = "all";
+      document.querySelectorAll(".filter-btn").forEach((btn, i) => {
+        if (i === 0) {
+          btn.className = "filter-btn bg-orange-500 text-white border-2 border-orange-500 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition";
+        } else {
+          btn.className = "filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition";
+        }
+      });
+      renderDictionary();
+      showScreen("screen-dict");
+    }
+
+    function setDictFilter(category, clickedBtn) {
+      currentDictFilter = category;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.className = "filter-btn bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition";
+      });
+      clickedBtn.className = "filter-btn bg-orange-500 text-white border-2 border-orange-500 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-full cursor-pointer transition";
+      renderDictionary();
+    }
+
+    function renderDictionary() {
+      const keyword = document.getElementById("dict-search").value.trim();
+      const listEl = document.getElementById("dict-list");
+      listEl.innerHTML = "";
+
+      const filtered = WORD_LIST.filter(item => {
+        const matchCat = currentDictFilter === "all" || item.category === currentDictFilter;
+        const matchKey = !keyword || item.word.includes(keyword) || item.meaning.includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      document.getElementById("dict-count").textContent = `${filtered.length} 語 / 全 ${WORD_LIST.length} 語`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full text-center text-gray-500 font-bold py-8">見つかりませんでした。別の言葉でさがしてみてね。</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const completedExample = item.example.replace("（　）", `<span class="text-orange-600 font-black">${item.word}</span>`);
+        const tagLabel = CATEGORY_LABELS[item.category] || "";
+        const card = document.createElement("div");
+        card.className = "bg-amber-50/50 border-2 border-amber-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between";
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xl font-black text-orange-700">${item.word}</span>
+              <span class="text-xs bg-orange-100 text-orange-800 font-bold px-2.5 py-1 rounded-full whitespace-nowrap">${tagLabel}</span>
+            </div>
+            <p class="text-sm sm:text-base font-bold text-gray-800 mb-2 leading-snug">いみ：${item.meaning}</p>
+          </div>
+          <div class="text-xs sm:text-sm text-gray-700 bg-white p-2.5 rounded-xl border border-amber-100 leading-relaxed">
+            れい：${completedExample}
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 8. 花吹雪アニメーション（Canvas）
+    // =========================================================================
+    let confettiAnimationId = null;
+
+    function startConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = [
+        "#ff5252", "#ff4081", "#e040fb", "#7c4dff", "#536dfe",
+        "#448aff", "#40c4ff", "#18ffff", "#64ffda", "#69f0ae",
+        "#b2ff59", "#eeff41", "#ffff00", "#ffd740", "#ffab40", "#ff6e40"
+      ];
+
+      const pieces = [];
+      for (let i = 0; i < 150; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          w: Math.random() * 10 + 6,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          speedY: Math.random() * 3 + 2.2,
+          speedX: Math.random() * 2 - 1,
+          angle: Math.random() * 360,
+          spin: Math.random() * 6 - 3
+        });
+      }
+
+      function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.angle += p.spin;
+          if (p.y > canvas.height) {
+            p.y = -10;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.angle * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnimationId = requestAnimationFrame(update);
+      }
+      update();
+    }
+
+    function stopConfetti() {
+      if (confettiAnimationId) {
+        cancelAnimationFrame(confettiAnimationId);
+        confettiAnimationId = null;
+      }
+      const canvas = document.getElementById("confetti-canvas");
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      const canvas = document.getElementById("confetti-canvas");
+      if (canvas && confettiAnimationId) {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+    });
+  </script>
+</body>
+</html>
