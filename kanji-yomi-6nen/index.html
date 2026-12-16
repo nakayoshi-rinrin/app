@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6ねんせいのかんじ よみかた</title>
+<meta name="claude:search" content="小学6年生の新出漢字の読み方をタイルのひらがなを並べて答える学習ゲーム。絵文字のヒントと音声ヒント付き。漢字読みクイズ、漢字ドリルのようなアプリ。">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff8e1;--card:#fff;--ink:#3b2f2f;--pri:#ff7043;--ok:#43a047;--ng:#e53935;--tile:#ffe082;--line:#ffb74d}
+:root[data-theme="dark"]{--bg:#1e1a14;--card:#2c261d;--ink:#fff3e0;--pri:#ff8a65;--tile:#6d5a2a;--line:#a1763a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1a14;--card:#2c261d;--ink:#fff3e0;--pri:#ff8a65;--tile:#6d5a2a;--line:#a1763a}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;text-align:center;overflow-x:hidden}
+#app{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:12px;max-width:640px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--line);border-radius:16px;background:var(--card)}
+#fs{align-self:flex-start;padding:6px 12px;font-size:18px}
+.top{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px}
+h1{font-size:clamp(26px,7vw,40px);margin:0;color:var(--pri)}
+.big{font-size:clamp(70px,22vw,120px)}
+.go{background:var(--pri);color:#fff;border:none;font-size:28px;padding:16px 48px;font-weight:bold}
+#game,#end{display:none;width:100%;flex:1;flex-direction:column;align-items:center;gap:12px}
+.prog{font-size:20px;font-weight:bold}
+.pic{font-size:clamp(90px,28vw,150px);line-height:1.1;background:var(--card);border-radius:24px;padding:10px 30px;border:3px solid var(--line)}
+.kanji{font-size:clamp(48px,14vw,80px);font-weight:bold}
+.slots{display:flex;gap:8px;justify-content:center;min-height:62px}
+.slot{width:clamp(34px,10vw,54px);height:60px;border-bottom:5px solid var(--line);font-size:36px;font-weight:bold}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;width:100%}
+.tile{background:var(--tile);font-size:clamp(26px,8vw,38px);font-weight:bold;padding:12px 0}
+.tile:disabled{opacity:.25}
+.row{display:flex;gap:12px}
+.row button{padding:10px 22px;font-size:20px}
+#msg{min-height:40px;font-size:30px;font-weight:bold}
+.ok{color:var(--ok)}.ng{color:var(--ng)}
+</style></head><body>
+<div id="app">
+<button id="fs">⛶ ぜんがめん</button>
+<div id="top" class="top">
+<div class="big">📖</div>
+<h1>6ねんせいの<br>かんじ よみかた</h1>
+<button class="go" id="start">スタート</button>
+</div>
+<div id="credit" style="font-size:18px;padding:12px 0">きだっち＠明倫小</div>
+<div id="game">
+<div class="prog" id="prog"></div>
+<div class="pic" id="pic"></div>
+<div class="kanji" id="kanji"></div>
+<div class="slots" id="slots"></div>
+<div id="msg"></div>
+<div class="tiles" id="tiles"></div>
+<div class="row"><button id="back">⌫ けす</button><button id="hint">💡 ヒント</button></div>
+</div>
+<div id="end"><div class="big" id="eIcon"></div><div id="eMsg" style="font-size:30px;font-weight:bold"></div><button class="go" id="again">もういちど</button></div>
+</div>
+<script>
+const RAW=`宇宙|うちゅう|🚀
+映画|えいが|🎬
+我が家|わがや|🏠
+灰色|はいいろ|🩶
+拡大|かくだい|🔎
+割る|わる|🍉
+干す|ほす|🧺
+看板|かんばん|🪧
+簡単|かんたん|👌
+危ない|あぶない|⚠️
+机|つくえ|🪑
+指揮|しき|🎼
+貴重|きちょう|💎
+疑う|うたがう|🤔
+吸う|すう|💨
+子供|こども|🧒
+胸|むね|🫀
+故郷|こきょう|🌄
+勤める|つとめる|🏢
+筋肉|きんにく|💪
+敬語|けいご|🗣️
+警察|けいさつ|👮
+演劇|えんげき|🎭
+穴|あな|🕳️
+絹|きぬ|🧵
+憲法|けんぽう|📘
+厳しい|きびしい|😠
+呼ぶ|よぶ|📞
+紅茶|こうちゃ|🍵
+降りる|おりる|🚉
+刻む|きざむ|🔪
+穀物|こくもつ|🌾
+骨|ほね|🦴
+困る|こまる|😟
+砂|すな|🏖️
+座る|すわる|🧘
+蚕|かいこ|🐛
+私|わたし|🙋
+姿|すがた|🧍
+視力|しりょく|👁️
+磁石|じしゃく|🧲
+捨てる|すてる|🗑️
+若い|わかい|🧑
+縦|たて|↕️
+縮む|ちぢむ|🧦
+将来|しょうらい|🔮
+傷|きず|🩹
+障子|しょうじ|🚪
+蒸す|むす|♨️
+針|はり|🪡
+泉|いずみ|⛲
+洗う|あらう|🧽
+染める|そめる|🎨
+窓|まど|🪟
+操作|そうさ|🕹️
+冷蔵庫|れいぞうこ|🧊
+心臓|しんぞう|❤️
+住宅|じゅうたく|🏡
+担任|たんにん|👩‍🏫
+探す|さがす|🔍
+誕生日|たんじょうび|🎂
+階段|かいだん|🪜
+暖かい|あたたかい|🧤
+値段|ねだん|🏷️
+頂上|ちょうじょう|🏔️
+潮|しお|🌊
+痛い|いたい|🤕
+砂糖|さとう|🍬
+届ける|とどける|📮
+難しい|むずかしい|🧗
+牛乳|ぎゅうにゅう|🥛
+納豆|なっとう|🫘
+背中|せなか|🎒
+俳句|はいく|🎋
+秘密|ひみつ|🤫
+閉める|しめる|🚪
+片付ける|かたづける|🧹
+暮らす|くらす|🏘️
+宝物|たからもの|🎁
+訪ねる|たずねる|🔔
+忘れる|わすれる|🫥
+鉄棒|てつぼう|🤸
+模様|もよう|🔶
+郵便局|ゆうびんきょく|🏤
+優しい|やさしい|🥰
+幼い|おさない|👶
+欲しい|ほしい|🙌
+翌日|よくじつ|📅
+卵|たまご|🥚
+裏|うら|🔄
+朗読|ろうどく|📖
+異なる|ことなる|🔀`;
+const POOL=RAW.split("\n").map(l=>{const[k,y,e]=l.split("|");return{k,y,e}});
+const KANA="あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐげござじずぜぞだでどばびぶべぼぱぴぷぺぽっゃゅょ".split("");
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let AC;
+function tone(seq){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;seq.forEach(([f,d,type])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9})}catch(e){}}
+const S_OK=[[523,.15],[659,.15],[784,.3]];
+const S_NG=[[330,.25,"square"],[247,.4,"square"]];
+const S_WIN=[[523,.15],[659,.15],[784,.15],[1047,.3],[784,.15],[1047,.15],[1319,.2],[1175,.15],[1319,.5]];
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";u.rate=.8;speechSynthesis.speak(u)}catch(e){}}
+let qs,qi,cur,pick,miss,lock;
+function show(id){$("credit").style.display=id==="top"?"block":"none";["top","game","end"].forEach(i=>$(i).style.display=i===id?"flex":"none")}
+function begin(){qs=shuf(POOL).slice(0,5);qi=0;miss=0;show("game");load()}
+function load(){cur=qs[qi];pick=[];lock=false;
+ $("prog").textContent=`${qi+1} / 5 もんめ`;$("pic").textContent=cur.e;$("kanji").textContent=cur.k;$("msg").textContent="";
+ const ans=[...cur.y];const pool=KANA.filter(c=>!ans.includes(c));
+ tiles=shuf([...ans,...shuf(pool).slice(0,Math.max(10-ans.length,4))]).map((c,i)=>({c,used:false,i}));
+ draw()}
+let tiles=[];
+function draw(){
+ const n=[...cur.y].length;
+ $("slots").innerHTML=Array.from({length:n},(_,i)=>`<div class="slot">${pick[i]?pick[i].c:""}</div>`).join("");
+ $("tiles").innerHTML="";
+ tiles.forEach(t=>{const b=document.createElement("button");b.className="tile";b.textContent=t.c;b.disabled=t.used;b.onclick=()=>tap(t);$("tiles").appendChild(b)})}
+function tap(t){if(lock||t.used)return;t.used=true;pick.push(t);draw();
+ if(pick.length===[...cur.y].length)check()}
+function check(){lock=true;
+ if(pick.map(t=>t.c).join("")===cur.y){
+  tone(S_OK);$("msg").innerHTML='<span class="ok">⭕ せいかい！</span>';
+  setTimeout(()=>{qi++;qi<5?load():finish()},1200);
+ }else{
+  miss++;tone(S_NG);$("msg").innerHTML='<span class="ng">もうちょっと</span>';
+  setTimeout(()=>{tiles.forEach(t=>t.used=false);pick=[];lock=false;$("msg").textContent="";draw()},1400);
+ }}
+function finish(){show("end");
+ setTimeout(()=>tone(S_WIN),100);$("eIcon").textContent="🎉🏆🎉";$("eMsg").textContent="おめでとう、つぎもがんばろう！"}
+$("start").onclick=()=>{tone([[660,.1]]);begin()};
+$("again").onclick=begin;
+$("back").onclick=()=>{if(lock||!pick.length)return;pick.pop().used=false;draw()};
+$("hint").onclick=()=>speak(cur.y.replace(/ゃ|ゅ|ょ/g,m=>m));
+$("fs").onclick=()=>{try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(x){}};
+</script></body></html>
