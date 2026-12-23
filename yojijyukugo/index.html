@@ -86,6 +86,39 @@ h1 rt{font-size:.22em;color:#3b2f2f;text-shadow:none;letter-spacing:.2em}
 <button id="top">スタートに もどる</button>
 </main>
 
+<style>
+/* パソコン用：1画面に収める */
+@media (min-width:560px){
+.screen{max-width:900px;padding:10px 14px;gap:8px;min-height:100vh;min-height:100dvh}
+button{padding:8px 14px}
+#start{justify-content:center}
+h1{font-size:clamp(44px,9vh,68px);line-height:1.25}
+.pics svg{width:clamp(60px,12vh,92px)}
+.about{font-size:16px;line-height:1.7;padding:8px 16px}
+.levels{flex-wrap:nowrap}
+.levels button{min-width:0;width:170px;font-size:21px}
+.credit{margin-top:6px;font-size:15px}
+#quiz{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-areas:"bar bar" "scene q" "say msg" "choices choices" "explain next";align-content:start;align-items:center;column-gap:12px}
+.bar{grid-area:bar;padding-left:150px;min-height:40px}
+.scene{grid-area:scene;align-self:stretch;display:flex;align-items:center;justify-content:center;font-size:clamp(32px,5.5vw,52px);border-width:4px;border-radius:18px}
+#q{grid-area:q;font-size:17px;line-height:1.6;padding:8px 12px}
+.word{font-size:36px;line-height:1.4}
+.yomi{font-size:13px}
+#say{grid-area:say;justify-self:center}
+#msg{grid-area:msg;font-size:24px;min-height:34px}
+#choices{grid-area:choices;grid-template-columns:1fr 1fr;gap:10px}
+#choices ruby{font-size:19px}
+#choices rt{font-size:11px}
+.opt .pick{font-size:16px;line-height:1.4;min-height:58px;min-width:0}
+#explain{grid-area:explain;font-size:15px;line-height:1.5;padding:6px 10px}
+#explain b{font-size:22px!important}
+#explain button{font-size:14px;padding:4px 12px}
+#next{grid-area:next;justify-self:center}
+#result{justify-content:center}
+#rtitle{margin:4px 0}
+#rpic{font-size:clamp(48px,14vh,90px)}
+}
+</style>
 <canvas id="fx" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4"></canvas>
 
 <script>
